@@ -1,0 +1,201 @@
+-- OXYLUS_PROTOCOL: ANDROID HUB GUI GENERATOR (INTEGRATED AUTO REBIRTH VERSION)
+local UIS = game:GetService("UserInputService")
+local player = game.Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+
+-- Variabel State Fitur Auto
+local autoTrampolineEnabled = false
+local autoRebirthEnabled = false
+
+-- 1. PEMBUATAN UI DASAR
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "SemWok Hub"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = player.PlayerGui
+
+-- Tombol Buka/Tutup
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Name = "Toggle"
+toggleBtn.Size = UDim2.new(0, 50, 0, 50)
+toggleBtn.Position = UDim2.new(0, 10, 0.5, -25)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+toggleBtn.Text = "OPEN"
+toggleBtn.TextColor3 = Color3.new(1, 1, 1)
+toggleBtn.Parent = screenGui
+Instance.new("UICorner", toggleBtn)
+
+-- Main Frame (Jendela Utama)
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0.4, 0, 0.70, 0)
+mainFrame.Position = UDim2.new(0.5, -100, 0.5, -120)
+mainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+mainFrame.Visible = false
+mainFrame.Active = true
+mainFrame.Parent = screenGui
+Instance.new("UICorner", mainFrame)
+
+-- Judul / Area Drag
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+-- Judul diperbarui dengan Bendera Indonesia
+title.Text = "BE A SLIME | SEMWOK HUB 🇮🇩"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextXAlignment = Enum.TextXAlignment.Center
+title.Parent = mainFrame
+Instance.new("UICorner", title)
+
+-- Footer YouTube
+local youtubeFooter = Instance.new("TextLabel", mainFrame)
+youtubeFooter.Size = UDim2.new(1, 0, 0, 25)
+youtubeFooter.Position = UDim2.new(0, 0, 1, -25)
+youtubeFooter.BackgroundTransparency = 1
+youtubeFooter.Text = "YouTube: SemWok"
+youtubeFooter.TextColor3 = Color3.new(0.8, 0.8, 0.8)
+youtubeFooter.Font = Enum.Font.GothamBold
+youtubeFooter.TextSize = 12
+
+-- Wadah Tombol (Scrolling Frame)
+local container = Instance.new("ScrollingFrame")
+container.Size = UDim2.new(1, -10, 1, -80)
+container.Position = UDim2.new(0, 5, 0, 45)
+container.BackgroundTransparency = 1
+container.CanvasSize = UDim2.new(0, 0, 0, 0)
+container.ScrollBarThickness = 4
+container.Parent = mainFrame
+
+local layout = Instance.new("UIListLayout", container)
+layout.Padding = UDim.new(0, 6)
+layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+
+layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
+    container.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 15)
+end)
+
+-- 2. SISTEM DRAG
+local dragging, dragStart, startPos
+title.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = mainFrame.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+        local delta = input.Position - dragStart
+        mainFrame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- 3. INTEGRASI FITUR
+local function addAwardBrainrotFeature()
+    local frame = Instance.new("Frame", container)
+    frame.Size = UDim2.new(0.92, 0, 0, 85)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", frame)
+    local textBox = Instance.new("TextBox", frame)
+    textBox.Size = UDim2.new(0.94, 0, 0, 30)
+    textBox.Position = UDim2.new(0.03, 0, 0.1, 0)
+    textBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    textBox.PlaceholderText = "Name Brainrot"
+    textBox.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", textBox)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.94, 0, 0, 32)
+    btn.Position = UDim2.new(0.03, 0, 0.52, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 120, 150)
+    btn.Text = "Give Brainrot"
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(function()
+        if textBox.Text ~= "" then game:GetService("ReplicatedStorage"):WaitForChild("NetworkEvent"):FireServer(unpack({"AwardBrainrot", textBox.Text, "Normal"})) end
+    end)
+end
+
+local function addAwardLuckyBlockFeature()
+    local frame = Instance.new("Frame", container)
+    frame.Size = UDim2.new(0.92, 0, 0, 85)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", frame)
+    local textBox = Instance.new("TextBox", frame)
+    textBox.Size = UDim2.new(0.94, 0, 0, 30)
+    textBox.Position = UDim2.new(0.03, 0, 0.1, 0)
+    textBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+    textBox.PlaceholderText = "Name LuckyBlock"
+    textBox.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", textBox)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.94, 0, 0, 32)
+    btn.Position = UDim2.new(0.03, 0, 0.52, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(150, 150, 0)
+    btn.Text = "Give LuckyBlock"
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(function()
+        if textBox.Text ~= "" then game:GetService("ReplicatedStorage"):WaitForChild("NetworkEvent"):FireServer(unpack({"AwardLuckyBlock", textBox.Text})) end
+    end)
+end
+
+local function addAutoRebirthFeature()
+    local frame = Instance.new("Frame", container)
+    frame.Size = UDim2.new(0.92, 0, 0, 50)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", frame)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.94, 0, 0.75, 0)
+    btn.Position = UDim2.new(0.03, 0, 0.125, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(100, 30, 30)
+    btn.Text = "Auto Rebirth: OFF"
+    btn.TextColor3 = Color3.new(1, 1, 1)
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(function()
+        autoRebirthEnabled = not autoRebirthEnabled
+        btn.Text = autoRebirthEnabled and "Auto Rebirth: ON" or " Auto Rebirth: OFF"
+        btn.BackgroundColor3 = autoRebirthEnabled and Color3.fromRGB(30, 120, 30) or Color3.fromRGB(100, 30, 30)
+    end)
+end
+
+local function addAutoTrampolineFeature()
+    local frame = Instance.new("Frame", container)
+    frame.Size = UDim2.new(0.92, 0, 0, 50)
+    frame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Instance.new("UICorner", frame)
+    local btn = Instance.new("TextButton", frame)
+    btn.Size = UDim2.new(0.94, 0, 0.75, 0)
+    btn.Position = UDim2.new(0.03, 0, 0.125, 0)
+    btn.BackgroundColor3 = Color3.fromRGB(100, 30, 30)
+    btn.Text = "⚡ Auto Trampoline: OFF"
+    Instance.new("UICorner", btn)
+    btn.MouseButton1Click:Connect(function()
+        autoTrampolineEnabled = not autoTrampolineEnabled
+        btn.Text = autoTrampolineEnabled and "⚡ Auto Trampoline: ON (FAST)" or "⚡ Auto Trampoline: OFF"
+        btn.BackgroundColor3 = autoTrampolineEnabled and Color3.fromRGB(30, 120, 30) or Color3.fromRGB(100, 30, 30)
+    end)
+end
+
+addAwardBrainrotFeature()
+addAwardLuckyBlockFeature()
+addAutoRebirthFeature()
+addAutoTrampolineFeature()
+
+-- LOOP
+task.spawn(function()
+    while true do
+        task.wait(0.01)
+        if autoTrampolineEnabled then game:GetService("ReplicatedStorage"):WaitForChild("NetworkEvent"):FireServer(unpack({"AddTrampolinPower"})) end
+        if autoRebirthEnabled then game:GetService("ReplicatedStorage"):WaitForChild("NetworkEvent"):FireServer(unpack({"Rebirth"})) end
+    end
+end)
+
+-- LOGIKA OPEN/CLOSE
+toggleBtn.MouseButton1Click:Connect(function()
+    mainFrame.Visible = not mainFrame.Visible
+    toggleBtn.Text = mainFrame.Visible and "CLOSE" or "OPEN"
+end)
